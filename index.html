@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f766e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Ritten</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230f766e'/%3E%3Cpath d='M56 14 30 54h18l-4 32 26-40H52z' fill='%23fff'/%3E%3C/svg%3E">
+<style>
+:root{--bg:#f4f6f6;--card:#fff;--ink:#14201f;--mute:#64748b;--line:#dbe3e2;--acc:#0f766e;--acc2:#ccfbf1;--danger:#b91c1c}
+@media (prefers-color-scheme:dark){:root{--bg:#0e1514;--card:#16201f;--ink:#e8f0ef;--mute:#8aa09e;--line:#27363a;--acc:#2dd4bf;--acc2:#12312d;--danger:#f87171}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;padding-bottom:env(safe-area-inset-bottom)}
+header{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;gap:8px}
+h1{font-size:20px;margin:0}
+.lang button{border:1px solid var(--line);background:var(--card);color:var(--ink);padding:6px 9px;font-weight:600;font-size:13px}
+.lang button:first-child{border-radius:8px 0 0 8px}.lang button:last-child{border-radius:0 8px 8px 0}
+.lang button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+nav{display:flex;gap:8px;padding:0 16px 12px}
+nav button{flex:1;padding:11px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-weight:600;font-size:15px}
+nav button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+main{padding:0 16px 40px;max-width:640px;margin:0 auto}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+.card h2{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);margin:0 0 10px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+label{display:block;font-size:13px;color:var(--mute);margin-bottom:4px}
+input{width:100%;padding:11px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font-size:17px;min-height:46px}
+input:focus{outline:2px solid var(--acc);border-color:transparent}
+.btn{width:100%;padding:14px;border-radius:12px;border:0;background:var(--acc);color:#fff;font-size:17px;font-weight:700;margin-top:4px}
+@media (prefers-color-scheme:dark){.btn{color:#04201c}}
+.btn.sec{background:var(--card);color:var(--ink);border:1px solid var(--line);font-weight:600;font-size:15px;padding:11px}
+.btn.del{color:var(--danger)}
+.row{display:flex;gap:8px}.row>*{flex:1}
+.sum{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.sum div{background:var(--acc2);border-radius:12px;padding:10px;text-align:center}
+.sum b{display:block;font-size:20px}.sum span{font-size:12px;color:var(--mute)}
+.item{display:flex;justify-content:space-between;gap:10px;padding:12px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.item:last-child{border:0}
+.item .d{font-weight:700}.item .m{color:var(--mute);font-size:14px}
+.item .r{text-align:right;font-size:14px}
+.open{color:var(--danger);font-size:12px;font-weight:600}
+.msg{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:99px;font-size:14px;opacity:0;transition:.25s;pointer-events:none}
+.msg.show{opacity:1}
+.hint{font-size:13px;color:var(--mute);text-align:center;margin:8px 0}
+.empty{color:var(--mute);text-align:center;padding:20px 0}
+</style>
+</head>
+<body>
+<header>
+  <h1 id="title"></h1>
+  <div class="lang"><button data-l="nl">NL</button><button data-l="fr">FR</button><button data-l="en">EN</button></div>
+</header>
+<nav><button id="tabNew"></button><button id="tabOv"></button></nav>
+<main>
+  <section id="vNew"></section>
+  <section id="vOv" hidden></section>
+</main>
+<div class="msg" id="msg"></div>
+
+<script>
+const T={
+nl:{title:"Ritten",locale:"nl-BE",newShift:"Nieuwe dag",editShift:"Dag aanpassen",overview:"Overzicht",
+ start:"Start",stop:"Einde",date:"Datum",startTime:"Startuur",startKm:"Start km",stopTime:"Einduur",stopKm:"Stop km",
+ charge:"Laden",kwh:"kWh",time:"Uur",save:"Opslaan",cancel:"Annuleren",del:"Verwijderen",confirmDel:"Deze dag verwijderen?",
+ km:"km",hours:"Uren",energy:"kWh",noData:"Geen gegevens voor deze maand.",saved:"Opgeslagen",deleted:"Verwijderd",
+ month:"Maand",exportCsv:"Exporteer maand (Excel)",backup:"Back-up maken",restore:"Back-up terugzetten",restored:"Back-up hersteld",
+ errKm:"Stop km is kleiner dan start km.",open:"niet afgesloten",prefill:"Start km is ingevuld vanaf je laatste rit.",
+ backupHint:"Gegevens staan alleen op dit toestel. Maak regelmatig een back-up.",total:"Totaal",badFile:"Ongeldig bestand",
+ csv:["Datum","Startuur","Start km","Laden 1 kWh","Laden 1 uur","Laden 2 kWh","Laden 2 uur","Laden 3 kWh","Laden 3 uur","Stop km","Einduur","Gereden km","Gewerkte uren","Totaal kWh"]},
+fr:{title:"Trajets",locale:"fr-BE",newShift:"Nouvelle journée",editShift:"Modifier la journée",overview:"Aperçu",
+ start:"Début",stop:"Fin",date:"Date",startTime:"Heure de début",startKm:"Km début",stopTime:"Heure de fin",stopKm:"Km fin",
+ charge:"Recharge",kwh:"kWh",time:"Heure",save:"Enregistrer",cancel:"Annuler",del:"Supprimer",confirmDel:"Supprimer cette journée ?",
+ km:"km",hours:"Heures",energy:"kWh",noData:"Aucune donnée pour ce mois.",saved:"Enregistré",deleted:"Supprimé",
+ month:"Mois",exportCsv:"Exporter le mois (Excel)",backup:"Faire une sauvegarde",restore:"Restaurer une sauvegarde",restored:"Sauvegarde restaurée",
+ errKm:"Les km de fin sont inférieurs aux km de début.",open:"non clôturée",prefill:"Km de début repris du dernier trajet.",
+ backupHint:"Les données restent sur cet appareil. Faites des sauvegardes régulières.",total:"Total",badFile:"Fichier invalide",
+ csv:["Date","Heure début","Km début","Recharge 1 kWh","Recharge 1 heure","Recharge 2 kWh","Recharge 2 heure","Recharge 3 kWh","Recharge 3 heure","Km fin","Heure fin","Km parcourus","Heures travaillées","Total kWh"]},
+en:{title:"Trips",locale:"en-GB",newShift:"New day",editShift:"Edit day",overview:"Overview",
+ start:"Start",stop:"End",date:"Date",startTime:"Start time",startKm:"Start km",stopTime:"End time",stopKm:"Stop km",
+ charge:"Charge",kwh:"kWh",time:"Time",save:"Save",cancel:"Cancel",del:"Delete",confirmDel:"Delete this day?",
+ km:"km",hours:"Hours",energy:"kWh",noData:"No data for this month.",saved:"Saved",deleted:"Deleted",
+ month:"Month",exportCsv:"Export month (Excel)",backup:"Create backup",restore:"Restore backup",restored:"Backup restored",
+ errKm:"Stop km is lower than start km.",open:"not closed",prefill:"Start km filled in from your last trip.",
+ backupHint:"Data is stored on this device only. Make regular backups.",total:"Total",badFile:"Invalid file",
+ csv:["Date","Start time","Start km","Charge 1 kWh","Charge 1 time","Charge 2 kWh","Charge 2 time","Charge 3 kWh","Charge 3 time","Stop km","End time","Km driven","Hours worked","Total kWh"]}
+};
+
+const KEY="ritten.v1",LKEY="ritten.lang";
+const $=s=>document.querySelector(s);
+let lang="nl",data=[],editId=null,view="new",month="";
+
+function load(){try{data=JSON.parse(localStorage.getItem(KEY)||"[]")}catch(e){data=[]}
+ try{lang=localStorage.getItem(LKEY)||((navigator.language||"nl").slice(0,2))}catch(e){}
+ if(!T[lang])lang="nl";}
+function persist(){try{localStorage.setItem(KEY,JSON.stringify(data))}catch(e){toast("Storage error")}}
+const t=k=>T[lang][k];
+const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+const num=v=>{if(v===""||v==null)return null;const n=parseFloat(String(v).replace(",","."));return isNaN(n)?null:n};
+const mins=s=>{if(!s)return null;const[a,b]=s.split(":").map(Number);return a*60+b};
+function worked(e){const a=mins(e.startTime),b=mins(e.stopTime);if(a==null||b==null)return null;return(b-a+1440)%1440}
+function driven(e){return(e.startKm!=null&&e.stopKm!=null)?e.stopKm-e.startKm:null}
+function kwh(e){return e.charges.reduce((s,c)=>s+(c.kwh||0),0)}
+const fmtH=m=>m==null?"–":Math.floor(m/60)+":"+String(m%60).padStart(2,"0");
+const fmtN=(n,d=0)=>n==null?"–":n.toLocaleString(T[lang].locale,{minimumFractionDigits:d,maximumFractionDigits:d});
+
+function toast(m){const el=$("#msg");el.textContent=m;el.classList.add("show");setTimeout(()=>el.classList.remove("show"),1800)}
+
+function setLang(l){lang=l;try{localStorage.setItem(LKEY,l)}catch(e){}
+ document.documentElement.lang=l;
+ document.querySelectorAll(".lang button").forEach(b=>b.classList.toggle("on",b.dataset.l===l));
+ $("#title").textContent="⚡ "+t("title");
+ $("#tabNew").textContent=t("newShift");$("#tabOv").textContent=t("overview");
+ render();}
+
+function show(v){view=v;$("#vNew").hidden=v!=="new";$("#vOv").hidden=v!=="ov";
+ $("#tabNew").classList.toggle("on",v==="new");$("#tabOv").classList.toggle("on",v==="ov");render();}
+
+function renderForm(){
+ const e=editId?data.find(x=>x.id===editId):null;
+ const last=[...data].sort((a,b)=>(b.date+b.startTime).localeCompare(a.date+a.startTime)).find(x=>x.stopKm!=null);
+ const v=e||{date:today(),startTime:"",startKm:last?last.stopKm:null,charges:[{},{},{}],stopKm:null,stopTime:""};
+ const ch=[0,1,2].map(i=>`<div class="card"><h2>${t("charge")} ${i+1}</h2><div class="grid">
+   <div><label>${t("kwh")}</label><input id="c${i}k" inputmode="decimal" value="${v.charges[i]&&v.charges[i].kwh!=null?v.charges[i].kwh:""}"></div>
+   <div><label>${t("time")}</label><input id="c${i}t" type="time" value="${(v.charges[i]&&v.charges[i].time)||""}"></div></div></div>`).join("");
+ $("#vNew").innerHTML=`
+ <div class="card"><h2>${editId?t("editShift"):t("newShift")}</h2>
+  <label>${t("date")}</label><input id="date" type="date" value="${v.date}"></div>
+ <div class="card"><h2>${t("start")}</h2><div class="grid">
+  <div><label>${t("startTime")}</label><input id="st" type="time" value="${v.startTime||""}"></div>
+  <div><label>${t("startKm")}</label><input id="sk" inputmode="numeric" value="${v.startKm!=null?v.startKm:""}"></div></div>
+  ${(!editId&&v.startKm!=null)?`<div class="hint">${t("prefill")}</div>`:""}</div>
+ ${ch}
+ <div class="card"><h2>${t("stop")}</h2><div class="grid">
+  <div><label>${t("stopTime")}</label><input id="et" type="time" value="${v.stopTime||""}"></div>
+  <div><label>${t("stopKm")}</label><input id="ek" inputmode="numeric" value="${v.stopKm!=null?v.stopKm:""}"></div></div></div>
+ <button class="btn" id="save">${t("save")}</button>
+ ${editId?`<div class="row" style="margin-top:10px"><button class="btn sec" id="cancel">${t("cancel")}</button><button class="btn sec del" id="del">${t("del")}</button></div>`:""}`;
+ $("#save").onclick=save;
+ if(editId){$("#cancel").onclick=()=>{editId=null;show("ov")};
+  $("#del").onclick=()=>{if(confirm(t("confirmDel"))){data=data.filter(x=>x.id!==editId);persist();editId=null;toast(t("deleted"));show("ov")}};}
+}
+
+function save(){
+ const e={id:editId||String(Date.now()),date:$("#date").value||today(),startTime:$("#st").value,startKm:num($("#sk").value),
+  charges:[0,1,2].map(i=>({kwh:num($("#c"+i+"k").value),time:$("#c"+i+"t").value})),
+  stopKm:num($("#ek").value),stopTime:$("#et").value};
+ if(e.startKm!=null&&e.stopKm!=null&&e.stopKm<e.startKm){toast(t("errKm"));return}
+ e.charges=e.charges.map(c=>({kwh:c.kwh,time:c.time}));
+ const i=data.findIndex(x=>x.id===e.id);if(i>=0)data[i]=e;else data.push(e);
+ persist();editId=null;month=e.date.slice(0,7);toast(t("saved"));show("ov");
+}
+
+function renderOv(){
+ if(!month)month=today().slice(0,7);
+ const list=data.filter(e=>e.date.slice(0,7)===month).sort((a,b)=>(b.date+(b.startTime||"")).localeCompare(a.date+(a.startTime||"")));
+ const tm=list.reduce((s,e)=>s+(worked(e)||0),0),tk=list.reduce((s,e)=>s+(driven(e)||0),0),te=list.reduce((s,e)=>s+kwh(e),0);
+ const rows=list.map(e=>{
+  const d=new Date(e.date+"T12:00:00").toLocaleDateString(T[lang].locale,{weekday:"short",day:"numeric",month:"short"});
+  const ncharge=e.charges.filter(c=>c.kwh).length;
+  return `<div class="item" data-id="${e.id}"><div><div class="d">${d}</div>
+   <div class="m">${e.startTime||"–"} → ${e.stopTime||"–"}${(e.stopKm==null||!e.stopTime)?` · <span class="open">${t("open")}</span>`:""}</div></div>
+   <div class="r"><b>${fmtN(driven(e))} ${t("km")}</b><br>${fmtH(worked(e))} h · ${fmtN(kwh(e),1)} kWh${ncharge?` (${ncharge}×)`:""}</div></div>`}).join("");
+ $("#vOv").innerHTML=`
+ <div class="card"><label>${t("month")}</label><input id="month" type="month" value="${month}"></div>
+ <div class="sum"><div><b>${fmtH(tm)}</b><span>${t("hours")}</span></div><div><b>${fmtN(tk)}</b><span>${t("km")}</span></div><div><b>${fmtN(te,1)}</b><span>${t("energy")}</span></div></div>
+ <div class="card">${rows||`<div class="empty">${t("noData")}</div>`}</div>
+ <button class="btn sec" id="exp" style="margin-bottom:8px">${t("exportCsv")}</button>
+ <div class="row"><button class="btn sec" id="bak">${t("backup")}</button><button class="btn sec" id="res">${t("restore")}</button></div>
+ <div class="hint">${t("backupHint")}</div>
+ <input type="file" id="file" accept=".json,application/json" hidden>`;
+ $("#month").onchange=ev=>{month=ev.target.value||month;renderOv()};
+ document.querySelectorAll(".item").forEach(el=>el.onclick=()=>{editId=el.dataset.id;show("new")});
+ $("#exp").onclick=()=>exportCsv(list);
+ $("#bak").onclick=backup;
+ $("#res").onclick=()=>$("#file").click();
+ $("#file").onchange=restore;
+}
+
+function download(name,content,type){
+ const b=new Blob([content],{type}),a=document.createElement("a");
+ a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();
+ setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);}
+
+function exportCsv(list){
+ const q=v=>{v=v==null?"":String(v).replace(".",",");return /[;"\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+ const asc=[...list].sort((a,b)=>(a.date+(a.startTime||"")).localeCompare(b.date+(b.startTime||"")));
+ const lines=[T[lang].csv.join(";")];
+ asc.forEach(e=>{const w=worked(e);
+  lines.push([e.date,e.startTime,e.startKm,
+   ...e.charges.flatMap(c=>[c.kwh,c.time]),
+   e.stopKm,e.stopTime,driven(e),w==null?"":(w/60).toFixed(2),kwh(e)||""].map(q).join(";"))});
+ const tm=asc.reduce((s,e)=>s+(worked(e)||0),0),tk=asc.reduce((s,e)=>s+(driven(e)||0),0),te=asc.reduce((s,e)=>s+kwh(e),0);
+ lines.push([t("total"),"","","","","","","","","","",tk,(tm/60).toFixed(2),te].map(q).join(";"));
+ download("ritten-"+month+".csv","\ufeff"+lines.join("\r\n"),"text/csv;charset=utf-8");
+}
+
+function backup(){download("ritten-backup-"+today()+".json",JSON.stringify(data,null,1),"application/json")}
+function restore(ev){
+ const f=ev.target.files[0];if(!f)return;const r=new FileReader();
+ r.onload=()=>{try{const d=JSON.parse(r.result);if(!Array.isArray(d))throw 0;
+  const ids=new Set(data.map(x=>x.id));d.forEach(x=>{if(x&&x.id&&x.date&&!ids.has(x.id))data.push(x)});
+  persist();toast(t("restored"));renderOv()}catch(e){toast(t("badFile"))}};
+ r.readAsText(f);}
+
+function render(){if(view==="new")renderForm();else renderOv();}
+
+$("#tabNew").onclick=()=>{editId=null;show("new")};
+$("#tabOv").onclick=()=>show("ov");
+document.querySelectorAll(".lang button").forEach(b=>b.onclick=()=>setLang(b.dataset.l));
+load();setLang(lang);show("new");
+</script>
+</body>
+</html>
